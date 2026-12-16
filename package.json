@@ -1,0 +1,14 @@
+
+{
+  "name": "pgstore-backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "cors": "^2.8.5",
+    "midtrans-client": "^1.4.3"
+  }
+}
