@@ -15,35 +15,53 @@ const snap = new midtransClient.Snap({
   serverKey: process.env.MIDTRANS_SERVER_KEY
 });
 
-// Harga harus diisi sesuai harga jual PGSTORE
+// PRODUK PGSTORE
 const PRODUCTS = {
   ff_5dm: {
     name: "Free Fire 5 DM",
-    price: 0
+    price: 1200
   },
   ff_12dm: {
     name: "Free Fire 12 DM",
-    price: 0
+    price: 2200
   },
   ff_20dm: {
     name: "Free Fire 20 DM",
-    price: 0
+    price: 3300
   }
 };
 
+// CEK BACKEND
 app.get("/", (req, res) => {
   res.send("PGSTORE Backend Aktif!");
 });
 
+// DAFTAR PRODUK
+app.get("/api/products", (req, res) => {
+  res.json({
+    success: true,
+    products: PRODUCTS
+  });
+});
+
+// PEMBUATAN PEMBAYARAN MIDTRANS
 app.post("/api/create-payment", async (req, res) => {
   try {
     const { productId, customerName, customerPhone } = req.body;
 
+    if (!process.env.MIDTRANS_SERVER_KEY) {
+      return res.status(500).json({
+        success: false,
+        message: "Server Key Midtrans belum diatur"
+      });
+    }
+
     const product = PRODUCTS[productId];
 
-    if (!product || product.price <= 0) {
+    if (!product) {
       return res.status(400).json({
-        message: "Produk belum diatur"
+        success: false,
+        message: "Produk tidak ditemukan"
       });
     }
 
@@ -75,11 +93,11 @@ app.post("/api/create-payment", async (req, res) => {
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("MIDTRANS ERROR:", error);
 
     res.status(500).json({
       success: false,
-      message: "Pembayaran gagal dibuat"
+      message: error.message || "Pembayaran gagal dibuat"
     });
   }
 });
@@ -87,4 +105,3 @@ app.post("/api/create-payment", async (req, res) => {
 app.listen(PORT, () => {
   console.log("PGSTORE aktif di port " + PORT);
 });
-        
