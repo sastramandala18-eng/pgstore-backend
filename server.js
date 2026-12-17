@@ -53,11 +53,12 @@ app.get("/", (req, res) => {
 });
 
 // Mengambil produk aktif dari database
+
 app.get("/api/products", async (req, res) => {
   try {
     const rows = await supabase(
       "products",
-      "select=id,name,category,item_name,cost_price,sell_price&is_active=eq.true&order=category.asc"
+      "select=id,name,category,item_name,sell_price&is_active=eq.true&order=category.asc"
     );
 
     const products = {};
@@ -68,8 +69,7 @@ app.get("/api/products", async (req, res) => {
         name: product.name,
         category: product.category,
         item_name: product.item_name,
-        price: Number(product.sell_price),
-        cost_price: Number(product.cost_price)
+        price: Number(product.sell_price)
       };
     });
 
@@ -82,6 +82,7 @@ app.get("/api/products", async (req, res) => {
     });
   }
 });
+
 
 // Membuat pembayaran
 app.post("/api/create-payment", async (req, res) => {
